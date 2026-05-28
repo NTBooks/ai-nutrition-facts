@@ -1,0 +1,4 @@
+node_modules
+dist
+full-page-check.png
+.playwright-mcp/

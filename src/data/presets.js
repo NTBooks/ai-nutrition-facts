@@ -1,0 +1,82 @@
+import { INGREDIENTS } from './ingredients';
+
+export const PRESETS = {
+  pure: {
+    title: "The Lantern Keeper",
+    author: "M. R. Halloway",
+    publisher: "Driftwood Press",
+    edition: "First edition · 2026",
+    words: 92400,
+    values: Object.fromEntries(INGREDIENTS.map(i => [i.id, "none"])),
+  },
+  toolkit: {
+    title: "The Lantern Keeper",
+    author: "M. R. Halloway",
+    publisher: "Driftwood Press",
+    edition: "First edition · 2026",
+    words: 92400,
+    values: {
+      brainstorm: "none", outline: "none", bible: "advisory",
+      prose: "none", dialog: "none", rewrite: "none",
+      developmental: "advisory", line: "none", copy: "advisory", spell: "applied",
+      continuity: "advisory", chronology: "advisory", pov: "advisory", pacing: "advisory", research: "advisory",
+      translation: "none", cover: "none", audiobook: "none", synopsis: "advisory", blurb: "advisory",
+    },
+  },
+  polished: {
+    title: "The Lantern Keeper",
+    author: "M. R. Halloway",
+    publisher: "Driftwood Press",
+    edition: "First edition · 2026",
+    words: 92400,
+    values: {
+      brainstorm: "advisory", outline: "advisory", bible: "applied",
+      prose: "none", dialog: "none", rewrite: "none",
+      developmental: "advisory", line: "applied", copy: "applied", spell: "applied",
+      continuity: "advisory", chronology: "advisory", pov: "advisory", pacing: "advisory", research: "applied",
+      translation: "none", cover: "none", audiobook: "none", synopsis: "applied", blurb: "applied",
+    },
+  },
+  assisted: {
+    title: "Tideglass",
+    author: "K. Verren",
+    publisher: "Driftwood Press",
+    edition: "First edition · 2026",
+    words: 78200,
+    values: {
+      brainstorm: "applied", outline: "applied", bible: "generated",
+      prose: "none", dialog: "none", rewrite: "applied",
+      developmental: "advisory", line: "applied", copy: "applied", spell: "applied",
+      continuity: "advisory", chronology: "advisory", pov: "advisory", pacing: "advisory", research: "applied",
+      translation: "none", cover: "applied", audiobook: "applied", synopsis: "generated", blurb: "generated",
+    },
+  },
+  cowritten: {
+    title: "The Hollow Mirror",
+    author: "J. Anders (with AI co-writer)",
+    publisher: "Driftwood Press",
+    edition: "First edition · 2026",
+    words: 71500,
+    values: {
+      brainstorm: "applied", outline: "applied", bible: "applied",
+      prose: "none", dialog: "generated", rewrite: "applied",
+      developmental: "advisory", line: "applied", copy: "applied", spell: "applied",
+      continuity: "advisory", chronology: "advisory", pov: "advisory", pacing: "advisory", research: "applied",
+      translation: "none", cover: "applied", audiobook: "applied", synopsis: "generated", blurb: "generated",
+    },
+  },
+  authored: {
+    title: "Synth Prairie",
+    author: "Anonymous (with AI)",
+    publisher: "Direct-to-platform",
+    edition: "v1.0 · 2026",
+    words: 65000,
+    values: {
+      brainstorm: "generated", outline: "generated", bible: "generated",
+      prose: "generated", dialog: "generated", rewrite: "generated",
+      developmental: "applied", line: "applied", copy: "applied", spell: "applied",
+      continuity: "applied", chronology: "applied", pov: "applied", pacing: "applied", research: "applied",
+      translation: "none", cover: "generated", audiobook: "generated", synopsis: "generated", blurb: "generated",
+    },
+  },
+};

@@ -1,5 +1,5 @@
 import { LEVELS } from '../data/levels';
-import { INGREDIENTS } from '../data/ingredients';
+import { INGREDIENTS, GROUPS } from '../data/ingredients';
 
 export function buildDisclosureText({ data, tier, score, humanPct }) {
   const lines = [];
@@ -32,6 +32,249 @@ export function buildDisclosureText({ data, tier, score, humanPct }) {
   return lines.join("\n");
 }
 
+// A self-describing, machine-readable snapshot of the disclosure. Because the
+// app is a client-rendered SPA, crawlers and bots see no label in the source
+// HTML — this JSON is what makes an exported snippet legible to machines.
+export function buildLabelData({ data, tier, score, humanPct }) {
+  const ingredients = INGREDIENTS.map(ing => {
+    const key = data.values[ing.id] || "none";
+    const lvl = LEVELS[key] || LEVELS.none;
+    return {
+      id: ing.id,
+      group: ing.group,
+      label: ing.label,
+      detail: ing.sub,
+      level: key,
+      levelLabel: lvl.label,
+      dots: lvl.dot,
+    };
+  });
+
+  // PropertyValue rows are the schema.org-recognized way to carry custom facts,
+  // so a generic search-engine parser can read them (it ignores the bespoke
+  // aiUseDisclosure block below).
+  const pv = (propertyID, name, value, extra = {}) =>
+    ({ "@type": "PropertyValue", propertyID, name, value, ...extra });
+  const additionalProperty = [
+    pv("ai-use:tier", "AI Use Tier", `${tier.code} — ${tier.name}`),
+    pv("ai-use:influence-score", "AI Influence Score", score, { maxValue: 100 }),
+    pv("ai-use:human-prose-pct", "Human-Authored Prose", humanPct, { unitText: "PERCENT" }),
+    ...ingredients.map(i => pv(`ai-use:${i.id}`, i.label, i.levelLabel)),
+  ];
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Book",
+    name: data.title || "Untitled",
+    author: data.author ? { "@type": "Person", name: data.author } : undefined,
+    publisher: data.publisher ? { "@type": "Organization", name: data.publisher } : undefined,
+    bookEdition: data.edition || undefined,
+    additionalProperty,
+    // Bonus: a fully-structured, self-describing disclosure for bespoke
+    // consumers. Generic schema.org parsers ignore unknown keys; the headline
+    // facts above (additionalProperty) are what they actually read.
+    aiUseDisclosure: {
+      standard: "Author-Disclosed AI Use",
+      edition: "fiction",
+      version: "0.2",
+      disclosedBy: "author",
+      selfReported: true,
+      wordCount: Number(data.words) || undefined,
+      tier: { code: tier.code, name: tier.name, tag: tier.tag, summary: tier.blurb },
+      aiInfluenceScore: { value: score, max: 100 },
+      humanAuthoredProsePct: humanPct,
+      ingredients,
+      // Format descriptor: lets a parser interpret the values above without
+      // fetching any external schema.
+      format: {
+        groups: GROUPS,
+        levelScale: Object.entries(LEVELS).map(([key, v]) => ({
+          key,
+          label: v.label,
+          short: v.short,
+          dots: v.dot,
+        })),
+      },
+    },
+  };
+}
+
+// A clean, portable HTML snippet another author can paste onto their own page.
+// Semantic tables with a single scoped <style> block, system fonts, no external
+// dependencies. Machine-readability is built into the visible markup as
+// schema.org/Book microdata (so it survives CMS sanitizers that strip
+// <script>), with a JSON-LD block appended as a bonus for sites that keep it.
+export function buildLabelHTML({ data, tier, score, humanPct }) {
+  const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const num = n => Number(n || 0).toLocaleString();
+
+  // Everything is scoped under this unique class so the snippet can't collide
+  // with the host page's own styles.
+  const ns = "ainf";
+
+  // Three-box AI-use meter, e.g. ■■□ for "applied".
+  const dots = n => {
+    let s = "";
+    for (let i = 0; i < 3; i++) s += `<span class="${ns}-box${i < n ? " is-on" : ""}"></span>`;
+    return s;
+  };
+
+  const groupsMap = {};
+  for (const ing of INGREDIENTS) (groupsMap[ing.group] = groupsMap[ing.group] || []).push(ing);
+
+  const rows = [];
+
+  // Top strip: kicker + per-N-words.
+  rows.push(
+    `<tr><td class="${ns}-pad ${ns}-strip">` +
+    `<span class="${ns}-kicker">AI Ingredient Label</span>` +
+    `<span class="${ns}-kicker ${ns}-right">Per ${esc(num(data.words))} words</span>` +
+    `</td></tr>`
+  );
+
+  // Title.
+  rows.push(`<tr><td class="${ns}-pad"><div class="${ns}-title">AI Nutrition Facts</div></td></tr>`);
+
+  // Metadata grid. Each value carries its schema.org/Book microdata property.
+  const meta = [["Title", data.title, "name"], ["Author", data.author, "author"], ["Edition", data.edition, "bookEdition"], ["Publisher", data.publisher, "publisher"]]
+    .filter(([, v]) => v)
+    .map(([k, v, prop]) =>
+      `<tr><th class="${ns}-meta-k">${esc(k)}</th><td class="${ns}-meta-v" itemprop="${prop}">${esc(v)}</td></tr>`
+    ).join("");
+  if (meta) {
+    rows.push(`<tr><td class="${ns}-pad"><table class="${ns}-sub"><tbody>${meta}</tbody></table></td></tr>`);
+  }
+
+  // Tier + score band.
+  rows.push(
+    `<tr><td class="${ns}-pad"><table class="${ns}-sub ${ns}-band"><tbody><tr>` +
+    `<td class="${ns}-tier" itemprop="additionalProperty" itemscope itemtype="https://schema.org/PropertyValue">` +
+    `<meta itemprop="propertyID" content="ai-use:tier" />` +
+    `<meta itemprop="name" content="AI Use Tier" />` +
+    `<meta itemprop="value" content="${esc(tier.code)} &mdash; ${esc(tier.name)}" />` +
+    `<div class="${ns}-kicker">AI Use &middot; Tier</div>` +
+    `<div class="${ns}-tier-code">${esc(tier.code)}</div>` +
+    `<div class="${ns}-tier-name">${esc(tier.name)}</div>` +
+    `<div class="${ns}-tier-tag">${esc(tier.tag)}</div>` +
+    `</td>` +
+    `<td class="${ns}-stat">` +
+    `<div itemprop="additionalProperty" itemscope itemtype="https://schema.org/PropertyValue">` +
+    `<meta itemprop="propertyID" content="ai-use:influence-score" />` +
+    `<div class="${ns}-stat-k"><span itemprop="name">AI Influence Score</span></div>` +
+    `<div class="${ns}-stat-v"><span itemprop="value">${esc(score)}</span><span class="${ns}-stat-u"> / 100</span><meta itemprop="maxValue" content="100" /></div>` +
+    `</div>` +
+    `<div itemprop="additionalProperty" itemscope itemtype="https://schema.org/PropertyValue">` +
+    `<meta itemprop="propertyID" content="ai-use:human-prose-pct" />` +
+    `<div class="${ns}-stat-k ${ns}-gap"><span itemprop="name">Human-Authored Prose</span></div>` +
+    `<div class="${ns}-stat-v"><span itemprop="value">${esc(humanPct)}</span><span class="${ns}-stat-u">%</span><meta itemprop="unitText" content="PERCENT" /></div>` +
+    `</div>` +
+    `</td>` +
+    `</tr></tbody></table></td></tr>`
+  );
+  rows.push(`<tr><td class="${ns}-pad"><p class="${ns}-blurb">${esc(tier.blurb)}</p></td></tr>`);
+
+  // Ingredient table.
+  const ingRows = [
+    `<tr><th class="${ns}-col">Ingredient</th><th class="${ns}-col ${ns}-right">AI Use</th></tr>`,
+  ];
+  for (const group of GROUPS) {
+    ingRows.push(`<tr><td colspan="2" class="${ns}-group">${esc(group)}</td></tr>`);
+    for (const ing of groupsMap[group]) {
+      const key = data.values[ing.id] || "none";
+      const lvl = LEVELS[key] || LEVELS.none;
+      const off = key === "none";
+      ingRows.push(
+        `<tr class="${ns}-row${off ? " is-off" : ""}" itemprop="additionalProperty" itemscope itemtype="https://schema.org/PropertyValue">` +
+        `<td class="${ns}-ing"><meta itemprop="propertyID" content="ai-use:${ing.id}" /><div class="${ns}-ing-name" itemprop="name">${esc(ing.label)}</div><div class="${ns}-ing-sub">${esc(ing.sub)}</div></td>` +
+        `<td class="${ns}-use">` +
+        `<div class="${ns}-use-lbl${off ? "" : " is-on"}"><span itemprop="value">${esc(lvl.label)}</span></div>` +
+        `<div class="${ns}-meter">${dots(lvl.dot)}</div>` +
+        `</td></tr>`
+      );
+    }
+  }
+  rows.push(`<tr><td class="${ns}-pad"><table class="${ns}-sub ${ns}-ings"><tbody>${ingRows.join("")}</tbody></table></td></tr>`);
+
+  // Footer.
+  rows.push(
+    `<tr><td class="${ns}-pad ${ns}-foot ${ns}-foot-top">` +
+    `<strong>Advisory</strong> means an AI tool flagged a problem; the author resolved it by hand. ` +
+    `<strong>Applied</strong> means an AI tool made the change directly. ` +
+    `<strong>Generated</strong> means an AI tool produced new text.` +
+    `</td></tr>`
+  );
+  rows.push(
+    `<tr><td class="${ns}-pad ${ns}-foot">` +
+    `Disclosure follows the Author-Disclosed AI Use framework (fiction edition). Ratings are self-reported by ` +
+    `<em>${esc(data.author || "the author")}</em>.` +
+    `</td></tr>`
+  );
+
+  // Scoped stylesheet — every selector is prefixed with .${ns}.
+  const css = [
+    `.${ns}{box-sizing:border-box;width:100%;max-width:480px;margin:1.5rem auto;border-collapse:collapse;background:#fff;border:3px solid #1a1a1a;color:#1a1a1a;font-family:Georgia,"Times New Roman",serif}`,
+    `.${ns} *{box-sizing:border-box}`,
+    `.${ns} .${ns}-sub{width:100%;border-collapse:collapse}`,
+    `.${ns} .${ns}-pad{padding:0 18px}`,
+    `.${ns} .${ns}-right{text-align:right}`,
+    `.${ns} .${ns}-strip{padding-top:14px;display:flex;justify-content:space-between;align-items:baseline}`,
+    `.${ns} .${ns}-kicker{font:700 10px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:#6b6358}`,
+    `.${ns} .${ns}-title{padding:6px 0 10px;font:400 30px/1.05 Georgia,"Times New Roman",serif}`,
+    `.${ns} .${ns}-meta-k{padding:5px 12px 5px 0;width:92px;text-align:left;vertical-align:top;font:700 9px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#999187}`,
+    `.${ns} .${ns}-meta-v{padding:5px 0;font:italic 14px/1.4 Georgia,serif}`,
+    `.${ns} .${ns}-band{border-top:6px solid #1a1a1a;margin-top:10px}`,
+    `.${ns} .${ns}-tier{width:150px;padding:12px 16px 12px 0;vertical-align:middle}`,
+    `.${ns} .${ns}-tier-code{font:800 34px/1.1 Georgia,serif;color:#8a2a1f}`,
+    `.${ns} .${ns}-tier-name{font:700 12px/1.3 Georgia,serif}`,
+    `.${ns} .${ns}-tier-tag{font:400 9px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#6b6358}`,
+    `.${ns} .${ns}-stat{padding:12px 0;vertical-align:middle}`,
+    `.${ns} .${ns}-stat-k{font:400 10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:#6b6358}`,
+    `.${ns} .${ns}-stat-v{font:400 22px/1.2 Georgia,serif}`,
+    `.${ns} .${ns}-stat-u{font:500 11px ui-monospace,Menlo,monospace;color:#6b6358}`,
+    `.${ns} .${ns}-gap{margin-top:8px}`,
+    `.${ns} .${ns}-blurb{margin:4px 0 0;font:italic 13px/1.4 Georgia,serif;color:#6b6358}`,
+    `.${ns} .${ns}-ings{margin-top:6px}`,
+    `.${ns} .${ns}-col{padding:10px 6px 4px 0;text-align:left;font:700 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#6b6358;border-bottom:1px solid #1a1a1a}`,
+    `.${ns} .${ns}-col.${ns}-right{padding-right:0;text-align:right}`,
+    `.${ns} .${ns}-group{padding:8px 6px 6px;background:#f0eee7;font:700 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase}`,
+    `.${ns} .${ns}-row.is-off{opacity:.6}`,
+    `.${ns} .${ns}-ing{padding:8px 6px 8px 0;vertical-align:top;border-bottom:1px solid #e7e3da}`,
+    `.${ns} .${ns}-ing-name{font:500 14px/1.3 Georgia,serif}`,
+    `.${ns} .${ns}-ing-sub{font:400 9px/1.3 ui-monospace,Menlo,monospace;color:#999187}`,
+    `.${ns} .${ns}-use{padding:8px 0;text-align:right;vertical-align:top;white-space:nowrap;border-bottom:1px solid #e7e3da}`,
+    `.${ns} .${ns}-use-lbl{font:400 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#999187}`,
+    `.${ns} .${ns}-use-lbl.is-on{font-weight:700;color:#1a1a1a}`,
+    `.${ns} .${ns}-meter{margin-top:3px;line-height:1}`,
+    `.${ns} .${ns}-box{display:inline-block;width:8px;height:10px;margin-left:2px;border:1px solid #1a1a1a;vertical-align:middle}`,
+    `.${ns} .${ns}-box.is-on{background:#1a1a1a}`,
+    `.${ns} .${ns}-foot{font:400 11px/1.5 Georgia,serif;color:#6b6358}`,
+    `.${ns} .${ns}-foot strong{color:#1a1a1a}`,
+    `.${ns} .${ns}-foot-top{padding-top:12px;border-top:6px solid #1a1a1a}`,
+    `.${ns} .${ns}-foot:last-child{padding-bottom:14px}`,
+  ].join("");
+
+  const table =
+    `<table class="${ns}" role="presentation" itemscope itemtype="https://schema.org/Book" cellspacing="0" cellpadding="0"><tbody>\n  ` +
+    rows.join("\n  ") +
+    `\n</tbody></table>`;
+
+  // Machine-readable structured data. Escape "</" so the JSON can never break
+  // out of the <script> element.
+  const ld = JSON.stringify(buildLabelData({ data, tier, score, humanPct }), null, 2)
+    .replace(/</g, "\\u003c");
+
+  return [
+    `<!-- AI Nutrition Facts — AI Use Disclosure for "${esc(data.title || "Untitled")}" -->`,
+    `<!-- Self-disclosed by ${esc(data.author || "the author")}. Tier ${esc(tier.code)} — ${esc(tier.name)}. -->`,
+    `<!-- Bots: schema.org/Book microdata is inline on the table; JSON-LD mirror is below. -->`,
+    `<style>${css}</style>`,
+    table,
+    `<script type="application/ld+json">`,
+    ld,
+    `</script>`,
+  ].join("\n");
+}
+
 export function downloadFile(name, text, mime) {
   const blob = new Blob([text], { type: mime || "text/plain" });
   const url = URL.createObjectURL(blob);
@@ -54,9 +297,9 @@ export function exportLabelSVG({ data, tier, score, humanPct }) {
   const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
   const W = 480, pad = 22, cw = W - pad * 2;
-  const mono = "'JetBrains Mono', monospace";
-  const serif = "'Crimson Pro', Georgia, serif";
-  const display = "'DM Serif Display', Georgia, serif";
+  const mono = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
+  const serif = "Georgia, 'Times New Roman', serif";
+  const display = "Georgia, 'Times New Roman', serif";
   let y = 0;
   const els = [];
 

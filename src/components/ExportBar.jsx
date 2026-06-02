@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { buildDisclosureText, downloadFile, exportLabelSVG } from '../utils/export';
+import { buildDisclosureText, downloadFile, exportLabelSVG, buildLabelHTML } from '../utils/export';
 
 export default function ExportBar({ data, tier, score, humanPct, showToast, editing, onToggleEdit }) {
   const [flash, setFlash] = useState(null);
@@ -30,6 +30,20 @@ export default function ExportBar({ data, tier, score, humanPct, showToast, edit
     showToast("Downloaded .svg");
   };
 
+  const onHTML = async () => {
+    const html = buildLabelHTML({ data, tier, score, humanPct });
+    if (!html) return;
+    flashBtn("html");
+    try {
+      await navigator.clipboard.writeText(html);
+      showToast("HTML snippet copied");
+    } catch {
+      const safe = (data.title || "ai-nutrition-label").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
+      downloadFile(safe + "-label.html", html, "text/html");
+      showToast("Downloaded .html");
+    }
+  };
+
   return (
     <div className="export-bar" data-print="hide">
       <span className="lbl">Export</span>
@@ -40,6 +54,10 @@ export default function ExportBar({ data, tier, score, humanPct, showToast, edit
       <button className={"export-btn" + (flash === "svg" ? " flash" : "")} onClick={onSVG} title="Download label as SVG">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="1" y="1" width="14" height="14" rx="1.5" /><path d="M4 11c1-2 2-4 4-4s2 3 4 1" /></svg>
         SVG
+      </button>
+      <button className={"export-btn" + (flash === "html" ? " flash" : "")} onClick={onHTML} title="Copy embeddable HTML snippet">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6 5L2.5 8 6 11M10 5l3.5 3-3.5 3" /></svg>
+        HTML
       </button>
       <button className={"export-btn" + (flash === "copy" ? " flash" : "")} onClick={onCopy} title="Copy disclosure text">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="5" y="5" width="9" height="9" /><path d="M2 11V2h9v3" /></svg>

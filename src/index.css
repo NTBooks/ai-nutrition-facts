@@ -7,9 +7,9 @@
     --rule: #1a1816;
     --accent: #8a2a1f;
     --accent-2: #b6603a;
-    --display: "DM Serif Display", "Crimson Pro", Georgia, serif;
-    --serif: "Crimson Pro", Georgia, "Times New Roman", serif;
-    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --display: Georgia, "Times New Roman", "Hoefler Text", serif;
+    --serif: Georgia, "Times New Roman", "Hoefler Text", serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace;
 }
 
 * {
@@ -1121,7 +1121,7 @@ body[data-theme="noir"] .ledger-table td {
     letter-spacing: .1em;
     text-transform: uppercase;
     cursor: pointer;
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
     transition: background .12s ease, color .12s ease;
     white-space: nowrap;

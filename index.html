@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <title>AI Nutrition Label — Fiction Edition - v0.2</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="AI Nutrition Facts — an open, author-disclosed AI-use label for books. Self-reported AI Influence Score, human-authored prose percentage, and a per-ingredient breakdown." />
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-S37EJ1E2XQ"></script>
   <script>
@@ -12,14 +13,100 @@
     gtag('js', new Date());
     gtag('config', 'G-S37EJ1E2XQ');
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap"
-    rel="stylesheet" />
+
+  <!--
+    This is a client-rendered React app, so the live label below is built in
+    the browser and is not present in this source. The block below gives bots
+    and crawlers a machine-readable sample of the disclosure plus the format
+    that the exported HTML snippets follow. See the "Export → HTML" button for
+    a snippet carrying the reader's own values.
+  -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Book",
+    "name": "The Lantern Keeper",
+    "author": { "@type": "Person", "name": "M. R. Halloway" },
+    "publisher": { "@type": "Organization", "name": "Driftwood Press" },
+    "bookEdition": "First edition · 2026",
+    "additionalProperty": [
+      { "@type": "PropertyValue", "propertyID": "ai-use:tier", "name": "AI Use Tier", "value": "H — HUMAN-MADE" },
+      { "@type": "PropertyValue", "propertyID": "ai-use:influence-score", "name": "AI Influence Score", "value": 0, "maxValue": 100 },
+      { "@type": "PropertyValue", "propertyID": "ai-use:human-prose-pct", "name": "Human-Authored Prose", "value": 100, "unitText": "PERCENT" }
+    ],
+    "aiUseDisclosure": {
+      "standard": "Author-Disclosed AI Use",
+      "edition": "fiction",
+      "version": "0.2",
+      "disclosedBy": "author",
+      "selfReported": true,
+      "sample": true,
+      "wordCount": 92400,
+      "tier": { "code": "H", "name": "HUMAN-MADE", "tag": "100% HUMAN PROSE", "summary": "Every word written by the author. No AI in the loop." },
+      "aiInfluenceScore": { "value": 0, "max": 100 },
+      "humanAuthoredProsePct": 100,
+      "ingredients": [
+        { "id": "brainstorm", "group": "PRE-WRITING", "label": "Brainstorming & ideation", "detail": "premise, themes, what-ifs", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "outline", "group": "PRE-WRITING", "label": "Outline & structure", "detail": "chapter beats, plot scaffold", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "bible", "group": "PRE-WRITING", "label": "Story bible / worldbuilding", "detail": "characters, settings, lore", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "prose", "group": "PROSE", "label": "Prose generation", "detail": "narrative paragraphs, scenes", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "dialog", "group": "PROSE", "label": "Dialog generation", "detail": "character speech", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "rewrite", "group": "PROSE", "label": "Voice / passage rewrite", "detail": "in author's style", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "developmental", "group": "EDITORIAL", "label": "Developmental edit", "detail": "structure, arc, pacing notes", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "line", "group": "EDITORIAL", "label": "Line edit", "detail": "sentence-level rephrasing", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "copy", "group": "EDITORIAL", "label": "Copy edit", "detail": "grammar, punctuation", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "spell", "group": "EDITORIAL", "label": "Spelling & typos", "detail": "mechanical proofing", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "continuity", "group": "ANALYSIS", "label": "Continuity audit", "detail": "characters, objects, settings", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "chronology", "group": "ANALYSIS", "label": "Chronology audit", "detail": "timeline consistency", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "pov", "group": "ANALYSIS", "label": "POV discipline", "detail": "viewpoint consistency", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "pacing", "group": "ANALYSIS", "label": "Pacing analysis", "detail": "beat structure, tension arc", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "research", "group": "ANALYSIS", "label": "Research assistance", "detail": "facts, references", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "translation", "group": "PRODUCTION", "label": "Translation", "detail": "from another language", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "cover", "group": "PRODUCTION", "label": "Cover art", "detail": "front jacket image", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "audiobook", "group": "PRODUCTION", "label": "Audiobook narration", "detail": "synthetic voice / TTS", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "synopsis", "group": "PRODUCTION", "label": "Synopsis", "detail": "plot summary for pitch / catalog", "level": "none", "levelLabel": "None", "dots": 0 },
+        { "id": "blurb", "group": "PRODUCTION", "label": "Marketing copy", "detail": "back-cover blurb, query letter", "level": "none", "levelLabel": "None", "dots": 0 }
+      ],
+      "format": {
+        "groups": ["PRE-WRITING", "PROSE", "EDITORIAL", "ANALYSIS", "PRODUCTION"],
+        "levelScale": [
+          { "key": "none", "label": "None", "short": "—", "dots": 0 },
+          { "key": "advisory", "label": "Advisory only", "short": "Advisory", "dots": 1 },
+          { "key": "applied", "label": "AI-applied", "short": "Applied", "dots": 2 },
+          { "key": "generated", "label": "AI-generated", "short": "Generated", "dots": 3 }
+        ]
+      }
+    }
+  }
+  </script>
 </head>
 <body>
   <div id="app"></div>
+
+  <!-- Static sample layout for crawlers and no-JS clients. The live, editable label renders into #app above. -->
+  <noscript>
+    <article>
+      <h1>AI Nutrition Facts</h1>
+      <p>An open, author-disclosed AI-use label for books. The figures below are a
+        sample for the default "human-made" example; the live tool lets readers and
+        authors set their own values and export an embeddable HTML snippet.</p>
+      <h2>Sample: "The Lantern Keeper" by M. R. Halloway</h2>
+      <ul>
+        <li>Tier: H — HUMAN-MADE (100% human prose)</li>
+        <li>AI Influence Score: 0 / 100</li>
+        <li>Human-authored prose: 100%</li>
+        <li>Word count: 92,400</li>
+      </ul>
+      <h2>How to read the label</h2>
+      <p>Each ingredient is rated on a four-point scale:
+        <strong>None</strong> (no AI), <strong>Advisory only</strong> (AI flagged an
+        issue; the author resolved it by hand), <strong>AI-applied</strong> (an AI
+        tool made the change directly), and <strong>AI-generated</strong> (an AI tool
+        produced new text). Ingredients are grouped into Pre-writing, Prose,
+        Editorial, Analysis, and Production. Ratings are self-reported by the author.</p>
+    </article>
+  </noscript>
+
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
